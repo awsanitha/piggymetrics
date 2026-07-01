@@ -18,7 +18,11 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<spring-cloud.version>Finchley.RELEASE</spring-cloud.version>
-		<java.version>1.8</java.version>
+		<java.version>21</java.version>
+		<!-- Empty default so JaCoCo can prepend its agent via @{argLine} late-binding -->
+		<argLine></argLine>
+		<!-- Override Mockito and byte-buddy to versions compatible with Java 21 -->
+		<mockito.version>4.11.0</mockito.version>
 	</properties>
 
 	<dependencyManagement>
@@ -30,8 +34,82 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<!--
+				Upgrade byte-buddy to a version compatible with Java 21.
+				Spring Boot 2.0.3 BOM manages byte-buddy at 1.7.11 which is incompatible
+				with Java 21's module system restrictions. Mockito 4.x requires 1.12+.
+			-->
+			<dependency>
+				<groupId>net.bytebuddy</groupId>
+				<artifactId>byte-buddy</artifactId>
+				<version>1.12.18</version>
+			</dependency>
+			<dependency>
+				<groupId>net.bytebuddy</groupId>
+				<artifactId>byte-buddy-agent</artifactId>
+				<version>1.12.18</version>
+			</dependency>
+			<!--
+				Upgrade commons-lang3 to a version compatible with flapdoodle 4.x.
+				Spring Boot 2.0.3 BOM manages commons-lang3 at 3.7, but flapdoodle 4.x
+				requires 3.18+ (for SystemProperties.getUserName(String) added in 3.18.0).
+			-->
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-lang3</artifactId>
+				<version>3.18.0</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
+
+	<!--
+		JAXB and JAF (JavaBeans Activation Framework) were part of Java SE until
+		Java 8 but were removed in Java 11+. Spring Security OAuth2 relies on
+		these packages internally. Adding these dependencies makes them available
+		at runtime for Java 11+ / Java 21 compatibility.
+	-->
+	<dependencies>
+		<dependency>
+			<groupId>javax.xml.bind</groupId>
+			<artifactId>jaxb-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.sun.xml.bind</groupId>
+			<artifactId>jaxb-core</artifactId>
+			<version>2.3.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.sun.xml.bind</groupId>
+			<artifactId>jaxb-impl</artifactId>
+			<version>2.3.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.sun.activation</groupId>
+			<artifactId>javax.activation</artifactId>
+			<version>1.2.0</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<configuration>
+						<!--
+							Spring Boot 2.x / Spring Framework 5.x use CGLIB which requires
+							reflective access to java.lang.ClassLoader.defineClass().
+							On Java 9+ this access is restricted by the module system.
+							The @{argLine} late-binding preserves any JaCoCo agent argument
+							added by the jacoco:prepare-agent goal in child modules.
+						-->
+						<argLine>@{argLine} --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED</argLine>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
 	
 	<modules>
 		<module>config</module>

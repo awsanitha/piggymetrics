@@ -121,17 +121,17 @@ public class AccountServiceTest {
 		assertEquals(update.getExpenses().size(), account.getExpenses().size());
 		assertEquals(update.getIncomes().size(), account.getIncomes().size());
 
-		assertEquals(update.getExpenses().get(0).getTitle(), account.getExpenses().get(0).getTitle());
-		assertEquals(0, update.getExpenses().get(0).getAmount().compareTo(account.getExpenses().get(0).getAmount()));
-		assertEquals(update.getExpenses().get(0).getCurrency(), account.getExpenses().get(0).getCurrency());
-		assertEquals(update.getExpenses().get(0).getPeriod(), account.getExpenses().get(0).getPeriod());
-		assertEquals(update.getExpenses().get(0).getIcon(), account.getExpenses().get(0).getIcon());
+		assertEquals(update.getExpenses().getFirst().getTitle(), account.getExpenses().getFirst().getTitle());
+		assertEquals(0, update.getExpenses().getFirst().getAmount().compareTo(account.getExpenses().getFirst().getAmount()));
+		assertEquals(update.getExpenses().getFirst().getCurrency(), account.getExpenses().getFirst().getCurrency());
+		assertEquals(update.getExpenses().getFirst().getPeriod(), account.getExpenses().getFirst().getPeriod());
+		assertEquals(update.getExpenses().getFirst().getIcon(), account.getExpenses().getFirst().getIcon());
 		
-		assertEquals(update.getIncomes().get(0).getTitle(), account.getIncomes().get(0).getTitle());
-		assertEquals(0, update.getIncomes().get(0).getAmount().compareTo(account.getIncomes().get(0).getAmount()));
-		assertEquals(update.getIncomes().get(0).getCurrency(), account.getIncomes().get(0).getCurrency());
-		assertEquals(update.getIncomes().get(0).getPeriod(), account.getIncomes().get(0).getPeriod());
-		assertEquals(update.getIncomes().get(0).getIcon(), account.getIncomes().get(0).getIcon());
+		assertEquals(update.getIncomes().getFirst().getTitle(), account.getIncomes().getFirst().getTitle());
+		assertEquals(0, update.getIncomes().getFirst().getAmount().compareTo(account.getIncomes().getFirst().getAmount()));
+		assertEquals(update.getIncomes().getFirst().getCurrency(), account.getIncomes().getFirst().getCurrency());
+		assertEquals(update.getIncomes().getFirst().getPeriod(), account.getIncomes().getFirst().getPeriod());
+		assertEquals(update.getIncomes().getFirst().getIcon(), account.getIncomes().getFirst().getIcon());
 		
 		verify(repository, times(1)).save(account);
 		verify(statisticsClient, times(1)).updateStatistics("test", account);

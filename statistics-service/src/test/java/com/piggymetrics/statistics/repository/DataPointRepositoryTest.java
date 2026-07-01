@@ -2,6 +2,7 @@ package com.piggymetrics.statistics.repository;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.piggymetrics.statistics.EmbeddedMongoContextInitializer;
 import com.piggymetrics.statistics.domain.timeseries.DataPoint;
 import com.piggymetrics.statistics.domain.timeseries.DataPointId;
 import com.piggymetrics.statistics.domain.timeseries.ItemMetric;
@@ -10,6 +11,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.math.BigDecimal;
@@ -20,6 +22,7 @@ import static org.junit.Assert.assertEquals;
 
 @RunWith(SpringRunner.class)
 @DataMongoTest
+@ContextConfiguration(initializers = EmbeddedMongoContextInitializer.class)
 public class DataPointRepositoryTest {
 
 	@Autowired
@@ -49,10 +52,10 @@ public class DataPointRepositoryTest {
 
 		List<DataPoint> points = repository.findByIdAccount(pointId.getAccount());
 		assertEquals(1, points.size());
-		assertEquals(pointId.getDate(), points.get(0).getId().getDate());
-		assertEquals(point.getStatistics().size(), points.get(0).getStatistics().size());
-		assertEquals(point.getIncomes().size(), points.get(0).getIncomes().size());
-		assertEquals(point.getExpenses().size(), points.get(0).getExpenses().size());
+		assertEquals(pointId.getDate(), points.getFirst().getId().getDate());
+		assertEquals(point.getStatistics().size(), points.getFirst().getStatistics().size());
+		assertEquals(point.getIncomes().size(), points.getFirst().getIncomes().size());
+		assertEquals(point.getExpenses().size(), points.getFirst().getExpenses().size());
 	}
 
 	@Test
@@ -82,6 +85,6 @@ public class DataPointRepositoryTest {
 		List<DataPoint> points = repository.findByIdAccount(pointId.getAccount());
 
 		assertEquals(1, points.size());
-		assertEquals(lateAmount, points.get(0).getStatistics().get(StatisticMetric.SAVING_AMOUNT));
+		assertEquals(lateAmount, points.getFirst().getStatistics().get(StatisticMetric.SAVING_AMOUNT));
 	}
 }
