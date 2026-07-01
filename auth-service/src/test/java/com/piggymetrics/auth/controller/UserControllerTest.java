@@ -21,8 +21,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.piggymetrics.auth.EmbeddedMongoContextInitializer;
+import org.springframework.test.context.ContextConfiguration;
+
 @RunWith(SpringRunner.class)
 @SpringBootTest
+@ContextConfiguration(initializers = EmbeddedMongoContextInitializer.class)
 public class UserControllerTest {
 
 	private static final ObjectMapper mapper = new ObjectMapper();

@@ -13,8 +13,12 @@ import java.time.LocalDate;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
+import com.piggymetrics.statistics.EmbeddedMongoContextInitializer;
+import org.springframework.test.context.ContextConfiguration;
+
 @RunWith(SpringRunner.class)
 @SpringBootTest
+@ContextConfiguration(initializers = EmbeddedMongoContextInitializer.class)
 public class ExchangeRatesClientTest {
 
 	@Autowired

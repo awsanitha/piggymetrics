@@ -1,6 +1,7 @@
 package com.piggymetrics.notification.repository;
 
 import com.google.common.collect.ImmutableMap;
+import com.piggymetrics.notification.EmbeddedMongoContextInitializer;
 import com.piggymetrics.notification.domain.Frequency;
 import com.piggymetrics.notification.domain.NotificationSettings;
 import com.piggymetrics.notification.domain.NotificationType;
@@ -10,6 +11,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Date;
@@ -21,6 +23,7 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(SpringRunner.class)
 @DataMongoTest
+@ContextConfiguration(initializers = EmbeddedMongoContextInitializer.class)
 public class RecipientRepositoryTest {
 
 	@Autowired

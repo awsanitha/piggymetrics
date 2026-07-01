@@ -15,10 +15,14 @@ import static org.hamcrest.Matchers.containsString;
 /**
  * @author cdov
  */
+import com.piggymetrics.account.EmbeddedMongoContextInitializer;
+import org.springframework.test.context.ContextConfiguration;
+
 @RunWith(SpringRunner.class)
 @SpringBootTest(properties = {
         "feign.hystrix.enabled=true"
 })
+@ContextConfiguration(initializers = EmbeddedMongoContextInitializer.class)
 public class StatisticsServiceClientFallbackTest {
     @Autowired
     private StatisticsServiceClient statisticsServiceClient;
