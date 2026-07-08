@@ -12,10 +12,12 @@ backup:
     attachment: backup.json
 
 spring:
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration
   data:
     mongodb:
       database: piggymetrics
-      port: 0
+      port: 27017
   mail:
     host: smtp.gmail.com
     port: 465

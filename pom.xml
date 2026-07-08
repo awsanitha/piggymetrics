@@ -18,7 +18,11 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<spring-cloud.version>Finchley.RELEASE</spring-cloud.version>
-		<java.version>1.8</java.version>
+		<java.version>17</java.version>
+		<!-- Default empty argLine; JaCoCo prepare-agent appends its -javaagent to this -->
+		<argLine></argLine>
+		<!-- Upgraded for Java 17 compatibility (sun.misc.Unsafe.defineClass removed in Java 11+) -->
+		<mockito.version>4.8.0</mockito.version>
 	</properties>
 
 	<dependencyManagement>
@@ -30,8 +34,73 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<!-- Override Mockito version: 2.18.x uses sun.misc.Unsafe.defineClass
+			     which was removed in Java 11+. 4.8.0+ uses MethodHandles instead. -->
+			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-core</artifactId>
+				<version>${mockito.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-inline</artifactId>
+				<version>${mockito.version}</version>
+			</dependency>
+			<!-- Force ByteBuddy 1.12.14 (required by Mockito 4.8.0); Spring Cloud
+			     Finchley transitively pulls in 1.7.11 which lacks GraalImageCode. -->
+			<dependency>
+				<groupId>net.bytebuddy</groupId>
+				<artifactId>byte-buddy</artifactId>
+				<version>1.12.14</version>
+			</dependency>
+			<dependency>
+				<groupId>net.bytebuddy</groupId>
+				<artifactId>byte-buddy-agent</artifactId>
+				<version>1.12.14</version>
+			</dependency>
+			<!-- JAXB API was removed from the JDK in Java 11+. Spring Security OAuth2
+			     uses JAXB internally. Provide the javax.xml.bind API explicitly. -->
+			<dependency>
+				<groupId>javax.xml.bind</groupId>
+				<artifactId>jaxb-api</artifactId>
+				<version>2.2.12</version>
+			</dependency>
+			<!-- JAXB runtime implementation (removed from JDK in Java 11+) -->
+			<dependency>
+				<groupId>org.glassfish.jaxb</groupId>
+				<artifactId>jaxb-runtime</artifactId>
+				<version>2.3.3</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<!--
+					Pass add-opens flags to the forked Surefire JVM so that Spring Boot 2.0.x /
+					Spring Framework 5.0.x CGLIB class-generation can access java.lang internals on
+					Java 17 (strong encapsulation blocks ClassLoader.defineClass by default).
+					argLine is empty by default (see property above) and is appended to by
+					JaCoCo's prepare-agent goal in child modules that use JaCoCo.
+				-->
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<configuration>
+						<argLine>
+							${argLine}
+							--add-opens java.base/java.lang=ALL-UNNAMED
+							--add-opens java.base/java.lang.reflect=ALL-UNNAMED
+							--add-opens java.base/java.io=ALL-UNNAMED
+							--add-opens java.base/java.util=ALL-UNNAMED
+							--add-opens java.base/java.math=ALL-UNNAMED
+						</argLine>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
 	
 	<modules>
 		<module>config</module>

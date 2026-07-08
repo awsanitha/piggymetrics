@@ -7,10 +7,12 @@ hystrix:
             timeoutInMilliseconds: 20000
 
 spring:
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration
   data:
     mongodb:
       database: piggymetrics
-      port: 0
+      port: 27017
 
 rates:
   url: https://api.exchangeratesapi.io
