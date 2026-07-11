@@ -1,25 +1,25 @@
 package com.piggymetrics.statistics.repository;
 
+import com.piggymetrics.statistics.config.EmbeddedMongoPackageResolverConfig;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.piggymetrics.statistics.domain.timeseries.DataPoint;
 import com.piggymetrics.statistics.domain.timeseries.DataPointId;
 import com.piggymetrics.statistics.domain.timeseries.ItemMetric;
 import com.piggymetrics.statistics.domain.timeseries.StatisticMetric;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@RunWith(SpringRunner.class)
 @DataMongoTest
+@Import(EmbeddedMongoPackageResolverConfig.class)
 public class DataPointRepositoryTest {
 
 	@Autowired

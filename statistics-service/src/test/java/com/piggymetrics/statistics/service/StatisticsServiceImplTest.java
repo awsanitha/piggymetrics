@@ -11,10 +11,12 @@ import com.piggymetrics.statistics.domain.timeseries.DataPoint;
 import com.piggymetrics.statistics.domain.timeseries.ItemMetric;
 import com.piggymetrics.statistics.domain.timeseries.StatisticMetric;
 import com.piggymetrics.statistics.repository.DataPointRepository;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -24,16 +26,18 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.initMocks;
 
 public class StatisticsServiceImplTest {
+
+	private AutoCloseable mocks;
 
 	@InjectMocks
 	private StatisticsServiceImpl statisticsService;
@@ -44,9 +48,9 @@ public class StatisticsServiceImplTest {
 	@Mock
 	private DataPointRepository repository;
 
-	@Before
+	@BeforeEach
 	public void setup() {
-		initMocks(this);
+		mocks = MockitoAnnotations.openMocks(this);
 	}
 
 	@Test
@@ -58,14 +62,16 @@ public class StatisticsServiceImplTest {
 		assertEquals(list, result);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldFailToFindDataPointWhenAccountNameIsNull() {
-		statisticsService.findByAccountName(null);
+		assertThrows(IllegalArgumentException.class, () ->
+				statisticsService.findByAccountName(null));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldFailToFindDataPointWhenAccountNameIsEmpty() {
-		statisticsService.findByAccountName("");
+		assertThrows(IllegalArgumentException.class, () ->
+				statisticsService.findByAccountName(""));
 	}
 
 	@Test
@@ -115,8 +121,8 @@ public class StatisticsServiceImplTest {
 		 * When
 		 */
 
-		when(ratesService.convert(any(Currency.class),any(Currency.class),any(BigDecimal.class)))
-				.then(i -> ((BigDecimal)i.getArgument(2))
+		when(ratesService.convert(any(Currency.class), any(Currency.class), any(BigDecimal.class)))
+				.then(i -> ((BigDecimal) i.getArgument(2))
 						.divide(rates.get(i.getArgument(0)), 4, RoundingMode.HALF_UP));
 
 		when(ratesService.getCurrentRates()).thenReturn(rates);
@@ -163,5 +169,10 @@ public class StatisticsServiceImplTest {
 		assertEquals(rates, dataPoint.getRates());
 
 		verify(repository, times(1)).save(dataPoint);
+	}
+
+	@AfterEach
+	void tearDown() throws Exception {
+		mocks.close();
 	}
 }
