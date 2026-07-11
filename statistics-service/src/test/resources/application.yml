@@ -7,10 +7,32 @@ hystrix:
             timeoutInMilliseconds: 20000
 
 spring:
+  main:
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.commons.security.ResourceServerTokenRelayAutoConfiguration
+      - org.springframework.cloud.security.oauth2.client.ResourceServerTokenRelayAutoConfiguration
+      - org.springframework.cloud.netflix.hystrix.stream.HystrixStreamAutoConfiguration
+  cloud:
+    config:
+      enabled: false
   data:
     mongodb:
       database: piggymetrics
       port: 0
+  mongodb:
+    embedded:
+      version: 7.0.0
+
+security:
+  oauth2:
+    client:
+      access-token-uri: http://auth-service/oauth/token
+      client-id: statistics-service
+      scope: server
+    resource:
+      token-info-uri: http://auth-service/oauth/check_token
 
 rates:
   url: https://api.exchangeratesapi.io

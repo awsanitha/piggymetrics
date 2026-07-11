@@ -1,10 +1,12 @@
 package com.piggymetrics.statistics.domain.timeseries;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 
 public class DataPointId implements Serializable {
 
+	@Serial
 	private static final long serialVersionUID = 1L;
 
 	private String account;

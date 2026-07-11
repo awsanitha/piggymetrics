@@ -2,17 +2,21 @@ package com.piggymetrics.auth.service;
 
 import com.piggymetrics.auth.domain.User;
 import com.piggymetrics.auth.repository.UserRepository;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.initMocks;
 
 public class UserServiceTest {
+
+	private AutoCloseable mocks;
 
 	@InjectMocks
 	private UserServiceImpl userService;
@@ -20,9 +24,9 @@ public class UserServiceTest {
 	@Mock
 	private UserRepository repository;
 
-	@Before
+	@BeforeEach
 	public void setup() {
-		initMocks(this);
+		mocks = MockitoAnnotations.openMocks(this);
 	}
 
 	@Test
@@ -36,14 +40,21 @@ public class UserServiceTest {
 		verify(repository, times(1)).save(user);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldFailWhenUserAlreadyExists() {
+		assertThrows(IllegalArgumentException.class, () -> {
 
-		User user = new User();
-		user.setUsername("name");
-		user.setPassword("password");
+			User user = new User();
+			user.setUsername("name");
+			user.setPassword("password");
 
-		when(repository.findById(user.getUsername())).thenReturn(Optional.of(new User()));
-		userService.create(user);
+			when(repository.findById(user.getUsername())).thenReturn(Optional.of(new User()));
+			userService.create(user);
+		});
+	}
+
+	@AfterEach
+	void tearDown() throws Exception {
+		mocks.close();
 	}
 }
