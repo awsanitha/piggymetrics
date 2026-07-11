@@ -7,21 +7,25 @@ import com.piggymetrics.notification.domain.NotificationSettings;
 import com.piggymetrics.notification.domain.NotificationType;
 import com.piggymetrics.notification.domain.Recipient;
 import com.piggymetrics.notification.repository.RecipientRepository;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.initMocks;
 
 public class RecipientServiceImplTest {
+
+	private AutoCloseable mocks;
 
 	@InjectMocks
 	private RecipientServiceImpl recipientService;
@@ -29,9 +33,9 @@ public class RecipientServiceImplTest {
 	@Mock
 	private RecipientRepository repository;
 
-	@Before
+	@BeforeEach
 	public void setup() {
-		initMocks(this);
+		mocks = MockitoAnnotations.openMocks(this);
 	}
 
 	@Test
@@ -45,9 +49,10 @@ public class RecipientServiceImplTest {
 		assertEquals(recipient, found);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldFailToFindRecipientWhenAccountNameIsEmpty() {
-		recipientService.findByAccountName("");
+		assertThrows(IllegalArgumentException.class, () ->
+				recipientService.findByAccountName(""));
 	}
 
 	@Test
@@ -113,5 +118,10 @@ public class RecipientServiceImplTest {
 		recipientService.markNotified(NotificationType.REMIND, recipient);
 		assertNotNull(recipient.getScheduledNotifications().get(NotificationType.REMIND).getLastNotified());
 		verify(repository).save(recipient);
+	}
+
+	@AfterEach
+	void tearDown() throws Exception {
+		mocks.close();
 	}
 }

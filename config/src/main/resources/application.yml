@@ -1,15 +1,13 @@
 spring:
-  cloud:
-    config:
-      server:
-        native:
-          search-locations: classpath:/shared
-  profiles:
-     active: native
-  security:
-    user:
-      password: ${CONFIG_SERVICE_PASSWORD}
+  cloud.config:
+    server.native.search-locations: classpath:/shared
+    uri: http://config:8888
+    fail-fast: true
+    password: ${CONFIG_SERVICE_PASSWORD}
+    username: user
+  profiles.active: native
+  security.user.password: ${CONFIG_SERVICE_PASSWORD}
+  application.name: monitoring
 
-server:
-  port: 8888
+server.port: 8888
 
