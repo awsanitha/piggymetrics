@@ -7,10 +7,17 @@ hystrix:
             timeoutInMilliseconds: 20000
 
 spring:
+  config:
+    import: "optional:configserver:"
+  main:
+    allow-circular-references: true
   data:
     mongodb:
       database: piggymetrics
       port: 0
+  mongodb:
+    embedded:
+      version: "4.4.16"
 
 rates:
   url: https://api.exchangeratesapi.io

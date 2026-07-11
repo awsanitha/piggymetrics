@@ -12,10 +12,21 @@ backup:
     attachment: backup.json
 
 spring:
+  config:
+    import: "optional:configserver:"
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.commons.security.ResourceServerTokenRelayAutoConfiguration
   data:
     mongodb:
       database: piggymetrics
       port: 0
+  mongodb:
+    embedded:
+      version: "4.4.16"
   mail:
     host: smtp.gmail.com
     port: 465
