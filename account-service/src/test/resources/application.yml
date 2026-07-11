@@ -1,4 +1,22 @@
+eureka:
+  client:
+    enabled: false
+
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: "7.0.0"
+
 spring:
+  main:
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude:
+      - "org.springframework.cloud.commons.security.ResourceServerTokenRelayAutoConfiguration"
+      - "org.springframework.cloud.netflix.hystrix.stream.HystrixStreamAutoConfiguration"
+  config:
+    import: "optional:configserver:"
   data:
     mongodb:
       database: piggymetrics

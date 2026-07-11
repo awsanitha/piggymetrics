@@ -1,3 +1,13 @@
+eureka:
+  client:
+    enabled: false
+
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: "7.0.0"
+
 remind:
   cron: 0 0 0 * * *
   email:
@@ -12,6 +22,14 @@ backup:
     attachment: backup.json
 
 spring:
+  main:
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude:
+      - "org.springframework.cloud.commons.security.ResourceServerTokenRelayAutoConfiguration"
+      - "org.springframework.cloud.netflix.hystrix.stream.HystrixStreamAutoConfiguration"
+  config:
+    import: "optional:configserver:"
   data:
     mongodb:
       database: piggymetrics
