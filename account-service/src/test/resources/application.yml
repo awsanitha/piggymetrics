@@ -1,5 +1,18 @@
 spring:
+  cloud:
+    config:
+      enabled: false
   data:
     mongodb:
       database: piggymetrics
       port: 0
+  mongodb:
+    embedded:
+      version: 4.4.16
+  main:
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.netflix.hystrix.stream.HystrixStreamAutoConfiguration
+      - org.springframework.cloud.security.oauth2.client.ResourceServerTokenRelayAutoConfiguration
+      - org.springframework.cloud.commons.security.ResourceServerTokenRelayAutoConfiguration
