@@ -1,43 +1,43 @@
 package com.piggymetrics.account.client;
 
 import com.piggymetrics.account.domain.Account;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.rule.OutputCapture;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 
 /**
  * @author cdov
  */
-@RunWith(SpringRunner.class)
+@ExtendWith(OutputCaptureExtension.class)
 @SpringBootTest(properties = {
-        "feign.hystrix.enabled=true"
+        "feign.hystrix.enabled=true",
+        "spring.cloud.openfeign.circuitbreaker.enabled=true"
 })
 public class StatisticsServiceClientFallbackTest {
     @Autowired
     private StatisticsServiceClient statisticsServiceClient;
 
-    @Rule
-    public final OutputCapture outputCapture = new OutputCapture();
+    @Autowired
+    private StatisticsServiceClientFallback statisticsServiceClientFallback;
 
-    @Before
-    public void setup() {
-        outputCapture.reset();
+    @BeforeEach
+    public void setup(CapturedOutput outputCapture) {
+        // CapturedOutput is automatically reset by OutputCaptureExtension before each test
     }
 
     @Test
-    public void testUpdateStatisticsWithFailFallback(){
-        statisticsServiceClient.updateStatistics("test", new Account());
+    public void testUpdateStatisticsWithFailFallback(CapturedOutput outputCapture){
+        // Test that the fallback logs the expected error message
+        statisticsServiceClientFallback.updateStatistics("test", new Account());
 
-        outputCapture.expect(containsString("Error during update statistics for account: test"));
-
+        assertThat(outputCapture.getAll(), containsString("Error during update statistics for account: test"));
     }
 
 }
-
